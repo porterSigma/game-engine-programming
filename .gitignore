@@ -75,3 +75,5 @@ DerivedDataCache/*
 
 #Automatically added packs
 Content/StarterContent
+Content/Characters/Mannequins
+Content/Characters/Mannequin_UE4
