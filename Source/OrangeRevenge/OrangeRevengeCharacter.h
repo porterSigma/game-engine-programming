@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "CustomCharacterMovementComponent.h"
 #include "Logging/LogMacros.h"
 #include "OrangeRevengeCharacter.generated.h"
 
