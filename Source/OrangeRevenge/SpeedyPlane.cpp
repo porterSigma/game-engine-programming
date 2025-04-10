@@ -22,8 +22,8 @@ ASpeedyPlane::ASpeedyPlane()
 	TriggerBox->OnComponentBeginOverlap.AddDynamic(this, &ASpeedyPlane::OnTriggerEnter);
 	TriggerBox->OnComponentEndOverlap.AddDynamic(this, &ASpeedyPlane::OnTriggerExit);
 
-	SpeedyMultiplier = 1.5f;
-	AccelerationMultiplier = 2.0f;
+	SpeedyMultiplier = 2.0f;
+	AccelerationMultiplier = 2.5f;
 }
 
 // Called when the game starts or when spawned
@@ -46,8 +46,8 @@ void ASpeedyPlane::OnTriggerEnter(
 		UCustomCharacterMovementComponent* CustomMovementComp = Cast<UCustomCharacterMovementComponent>(OtherActor->FindComponentByClass<UCustomCharacterMovementComponent>());
 		if (CustomMovementComp)
 		{
-			CustomMovementComp->MaxAcceleration *= AccelerationMultiplier;
-			CustomMovementComp->MaxWalkSpeed *= SpeedyMultiplier;
+			CustomMovementComp->MaxAcceleration = AccelerationMultiplier * CustomMovementComp->OriginalMaxAcceleration;
+			CustomMovementComp->MaxWalkSpeed = SpeedyMultiplier * CustomMovementComp->OriginalMaxWalkSpeed;
 		}
 	}
 }
