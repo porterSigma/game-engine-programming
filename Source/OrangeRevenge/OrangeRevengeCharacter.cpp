@@ -127,3 +127,8 @@ void AOrangeRevengeCharacter::Look(const FInputActionValue& Value)
 		AddControllerPitchInput(LookAxisVector.Y);
 	}
 }
+
+void AOrangeRevengeCharacter::DecreaseHealth()
+{
+	health -= 1;
+}
