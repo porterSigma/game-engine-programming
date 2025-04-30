@@ -2,6 +2,7 @@
 
 
 #include "BTTaskChaseMove.h"
+#include "Math/UnrealMathUtility.h"
 
 UBTTaskChaseMove::UBTTaskChaseMove()
 {
@@ -40,22 +41,12 @@ void UBTTaskChaseMove::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMe
 		TargetPoint = Cast<AActor>(BB->GetValueAsObject(TargetPointKey.SelectedKeyName));
 
 		TargetLocation = TargetPoint->GetActorLocation();
-
-		ControlledEnemy->SetActorRotation(FRotator(0.f, ControlledEnemy->GetActorRotation().Yaw, ControlledEnemy->GetActorRotation().Roll));
+		DirectionToTarget = (TargetLocation - ControlledEnemy->GetActorLocation());
 	}
-	else if (TargetActor->GetActorLocation().Z > (ControlledEnemy->GetActorLocation().Z)+50)
+	else if (TargetActor->GetActorLocation().Z > (ControlledEnemy->GetActorLocation().Z) + 50 || TargetActor->GetActorLocation().Z < (ControlledEnemy->GetActorLocation().Z) - 50)
 	{
 		TargetLocation = ControlledEnemy->GetActorLocation();
-
-		FVector DirectionToTarget = (TargetActor->GetActorLocation() - TargetLocation);
-		DirectionToTarget.Normalize();
-
-		FRotator CurrentRotation = ControlledEnemy->GetActorRotation();
-		FRotator TargetRotation = DirectionToTarget.Rotation();
-
-		FRotator NewRotation = FMath::RInterpTo(CurrentRotation, TargetRotation, DeltaSeconds, RotationSpeed);
-
-		ControlledEnemy->SetActorRotation(NewRotation);
+		DirectionToTarget = (TargetActor->GetActorLocation() - TargetLocation);
 	}
 	else
 	{
@@ -65,8 +56,7 @@ void UBTTaskChaseMove::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMe
 		}
 
 		TargetLocation = TargetActor->GetActorLocation();
-
-		ControlledEnemy->SetActorRotation(FRotator(0.f, ControlledEnemy->GetActorRotation().Yaw, ControlledEnemy->GetActorRotation().Roll));
+		DirectionToTarget = (TargetLocation - ControlledEnemy->GetActorLocation());
 	}
 
 	FAIMoveRequest MoveRequest;
@@ -75,6 +65,18 @@ void UBTTaskChaseMove::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMe
 
 	FNavPathSharedPtr NavPath;
 	AICon->MoveTo(MoveRequest, &NavPath);
+
+
+	DirectionToTarget.Normalize();
+
+	FRotator CurrentRotation = ControlledEnemy->GetActorRotation();
+	FRotator TargetRotation = DirectionToTarget.Rotation();
+	TargetRotation.Pitch = FMath::ClampAngle(TargetRotation.Pitch, -20.f, 30.f);
+
+	FRotator NewRotation = FMath::RInterpTo(CurrentRotation, TargetRotation, DeltaSeconds, RotationSpeed);
+
+	ControlledEnemy->SetActorRotation(NewRotation);
+
 
 	FVector EnemyLocation = ControlledEnemy->GetMesh()->GetComponentLocation();
 	float Distance = FVector::Dist(EnemyLocation, TargetLocation);

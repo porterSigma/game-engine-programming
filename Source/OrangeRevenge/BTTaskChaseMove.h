@@ -48,4 +48,6 @@ private:
 	float ChaseSpeedMultiplier = 1.5f;
 
 	float RotationSpeed = 10.f;
+
+	FVector DirectionToTarget;
 };
