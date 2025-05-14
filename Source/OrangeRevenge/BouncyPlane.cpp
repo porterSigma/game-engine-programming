@@ -6,6 +6,7 @@
 #include "Components/BoxComponent.h"
 #include "GameFramework/Character.h"
 #include "CustomCharacterMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 // Sets default values
 ABouncyPlane::ABouncyPlane()
@@ -59,6 +60,11 @@ void ABouncyPlane::OnHit(
 			UE_LOG(LogTemp, Warning, TEXT("BouncingImpulse: %s"), *BouncingImpulse.ToString());
 			UE_LOG(LogTemp, Warning, TEXT("MaxWalkSpeed: %f"), CustomMovementComp->MaxWalkSpeed);
 			Character->LaunchCharacter(BouncingImpulse, false, false);
+
+			if (Bounce)
+			{
+				UGameplayStatics::PlaySound2D(GetWorld(), Bounce);
+			}
 		}
 	}
 }

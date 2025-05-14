@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "CustomCharacterMovementComponent.h"
 #include "Logging/LogMacros.h"
+#include "HUDWidget.h"
+#include "DeathWidget.h"
 #include "OrangeRevengeCharacter.generated.h"
 
 class USpringArmComponent;
@@ -45,11 +47,15 @@ class AOrangeRevengeCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
 
+	APlayerController* PC = nullptr;
+
 public:
 	AOrangeRevengeCharacter();
 	
 
 protected:
+
+	virtual void BeginPlay() override;
 
 	/** Called for movement input */
 	void Move(const FInputActionValue& Value);
@@ -73,7 +79,52 @@ public:
 	UFUNCTION()
 	void DecreaseHealth();
 
-private:
-	uint32 health = 3;
+	UFUNCTION()
+	void IncreaseHealth();
+
+	UFUNCTION(BlueprintCallable)
+	void RegisterOrangeSlice();
+
+	UFUNCTION(BlueprintCallable)
+	void ActivateDeathWidget(bool bFell);
+
+	UFUNCTION()
+	void RespawnFromFall();
+
+	UFUNCTION()
+	void RestartGameFromDeath();
+
+	UPROPERTY(BlueprintReadOnly, Category = "Life")
+	int32 MaxHealth = 6;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Life")
+	int32 Health = 3;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Slices")
+	int32 SlicesCollected = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Respawn")
+	AActor* SpawnTarget = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	TSubclassOf<class UHUDWidget> HUDWidgetClass;
+
+	UPROPERTY()
+	UHUDWidget* HUDWidgetInstance = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	TSubclassOf<class UDeathWidget> DeathWidgetClass;
+
+	UPROPERTY()
+	UDeathWidget* DeathWidgetInstance = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+	USoundBase* SliceCollected = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+	USoundBase* HealthIncreased = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+	USoundBase* DamageTook = nullptr;
 };
 

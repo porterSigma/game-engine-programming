@@ -10,6 +10,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Kismet/GameplayStatics.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -92,6 +93,32 @@ void AOrangeRevengeCharacter::SetupPlayerInputComponent(UInputComponent* PlayerI
 	}
 }
 
+void AOrangeRevengeCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	PC = Cast<APlayerController>(GetController());
+
+	if (PC)
+	{
+		if (HUDWidgetClass)
+		{
+			HUDWidgetInstance = CreateWidget<UHUDWidget>(PC, HUDWidgetClass);
+			if (HUDWidgetInstance)
+			{
+				HUDWidgetInstance->AddToViewport();
+				HUDWidgetInstance->UpdateHealth(Health);
+				HUDWidgetInstance->UpdateSlice(SlicesCollected);
+			}
+		}
+
+		if (DeathWidgetClass)
+		{
+			DeathWidgetInstance = CreateWidget<UDeathWidget>(PC, DeathWidgetClass);
+		}
+	}
+}
+
 void AOrangeRevengeCharacter::Move(const FInputActionValue& Value)
 {
 	// input is a Vector2D
@@ -130,5 +157,101 @@ void AOrangeRevengeCharacter::Look(const FInputActionValue& Value)
 
 void AOrangeRevengeCharacter::DecreaseHealth()
 {
-	health -= 1;
+	Health -= 1;
+	if (HUDWidgetInstance)
+	{
+		HUDWidgetInstance->UpdateHealth(Health);
+	}
+
+	if (DamageTook)
+	{
+		UGameplayStatics::PlaySound2D(GetWorld(), DamageTook);
+	}
+
+	if (Health == 0)
+	{
+		ActivateDeathWidget(false);
+	}
+}
+
+void AOrangeRevengeCharacter::IncreaseHealth()
+{
+	if (Health < (MaxHealth - 1))
+	{
+		Health += 1;
+		if (HUDWidgetInstance)
+		{
+			HUDWidgetInstance->UpdateHealth(Health);
+		}
+
+		if (HealthIncreased)
+		{
+			UGameplayStatics::PlaySound2D(GetWorld(), HealthIncreased);
+		}
+	}
+}
+
+void AOrangeRevengeCharacter::RegisterOrangeSlice()
+{
+	SlicesCollected++;
+
+	if (SlicesCollected % 5 == 0)
+	{
+		IncreaseHealth();
+	}
+	else if(SliceCollected)
+	{
+		UGameplayStatics::PlaySound2D(GetWorld(), SliceCollected);
+	}
+
+	HUDWidgetInstance->UpdateSlice(SlicesCollected);
+}
+
+void AOrangeRevengeCharacter::ActivateDeathWidget(bool bFell)
+{
+	if (DeathWidgetInstance)
+	{
+		UGameplayStatics::SetGamePaused(GetWorld(), true);
+
+		DeathWidgetInstance->SetIsFallingDeath(bFell);
+		DeathWidgetInstance->OwnerCharacter = this;
+		DeathWidgetInstance->AddToViewport();
+	}
+
+	if (PC)
+	{
+		PC->SetInputMode(FInputModeUIOnly());
+		PC->bShowMouseCursor = true;
+	}
+}
+
+void AOrangeRevengeCharacter::RestartGameFromDeath()
+{
+	if (PC)
+	{
+		PC->SetInputMode(FInputModeGameOnly());
+		PC->bShowMouseCursor = false;
+	}
+
+	UGameplayStatics::OpenLevel(this, "Lvl_FirstLevel");
+
+	UGameplayStatics::SetGamePaused(GetWorld(), false);
+}
+
+void AOrangeRevengeCharacter::RespawnFromFall()
+{
+	if (PC)
+	{
+		PC->SetInputMode(FInputModeGameOnly());
+		PC->bShowMouseCursor = false;
+	}
+
+	if (SpawnTarget)
+	{
+		SetActorLocation(SpawnTarget->GetActorLocation());
+		SetActorRotation(SpawnTarget->GetActorRotation());
+		GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	}
+
+	UGameplayStatics::SetGamePaused(GetWorld(), false);
 }
