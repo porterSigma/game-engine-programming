@@ -50,4 +50,10 @@ private:
 	float RotationSpeed = 10.f;
 
 	FVector DirectionToTarget;
+
+	bool bIsStartingChasing = true;
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+	USoundBase* EnemyChaseSFX = nullptr;
 };

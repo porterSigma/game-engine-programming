@@ -3,6 +3,7 @@
 
 #include "Enemy.h"
 #include "Components/CapsuleComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 AEnemy::AEnemy()
 {
@@ -59,6 +60,11 @@ void AEnemy::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherAc
 		else
 		{
 			Character->LaunchCharacter(FVector(0.f, 0.f, 1000.f), true, true);
+
+			if (Defeate)
+			{
+				UGameplayStatics::PlaySound2D(GetWorld(), Defeate);
+			}
 		}
 
 		Destroy();

@@ -28,4 +28,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Patrol")
 	AActor* FindClosestPatrolPoint() const;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+	USoundBase* Defeate = nullptr;
 };

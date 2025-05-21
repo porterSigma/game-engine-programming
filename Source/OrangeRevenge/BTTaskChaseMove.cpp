@@ -3,6 +3,7 @@
 
 #include "BTTaskChaseMove.h"
 #include "Math/UnrealMathUtility.h"
+#include "Kismet/GameplayStatics.h"
 
 UBTTaskChaseMove::UBTTaskChaseMove()
 {
@@ -23,6 +24,8 @@ EBTNodeResult::Type UBTTaskChaseMove::ExecuteTask(UBehaviorTreeComponent& OwnerC
 	if (!BB) return EBTNodeResult::Failed;
 
 	OriginalMaxWalkSpeed = ControlledEnemy->GetCharacterMovement()->MaxWalkSpeed;
+
+	bIsStartingChasing = true;
 
 	return EBTNodeResult::InProgress;
 }
@@ -50,6 +53,13 @@ void UBTTaskChaseMove::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMe
 	}
 	else
 	{
+		if (bIsStartingChasing)
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, EnemyChaseSFX, ControlledEnemy->GetActorLocation(), 1.f, 1.f);
+
+			bIsStartingChasing = false;
+		}
+
 		if (ControlledEnemy->GetCharacterMovement()->MaxWalkSpeed == OriginalMaxWalkSpeed)
 		{
 			ControlledEnemy->GetCharacterMovement()->MaxWalkSpeed *= ChaseSpeedMultiplier;
