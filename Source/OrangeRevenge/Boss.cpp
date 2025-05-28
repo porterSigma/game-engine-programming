@@ -3,6 +3,7 @@
 
 #include "Boss.h"
 #include "AIController.h"
+#include "Kismet/GameplayStatics.h"
 
 // Sets default values
 ABoss::ABoss()
@@ -23,6 +24,11 @@ void ABoss::BeginPlay()
 		{
 			Phase = BB->GetValueAsInt("Phase");
 		}
+	}
+
+	if (!BossHUDWidgetInstance && BossHUDClass)
+	{
+		BossHUDWidgetInstance = CreateWidget<UBossHUDWidget>(GetWorld()->GetFirstPlayerController(), BossHUDClass);
 	}
 }
 
@@ -49,6 +55,11 @@ void ABoss::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherAct
 
 void ABoss::DecreaseHealth()
 {
+	if (DamageTook)
+	{
+		UGameplayStatics::PlaySound2D(GetWorld(), DamageTook);
+	}
+
 	if (Health == 1)
 	{
 		Destroy();
@@ -56,6 +67,11 @@ void ABoss::DecreaseHealth()
 	else
 	{
 		Health--;
+	}
+
+	if (BossHUDWidgetInstance)
+	{
+		BossHUDWidgetInstance->UpdateHealth(Health);
 	}
 
 	Phase++;

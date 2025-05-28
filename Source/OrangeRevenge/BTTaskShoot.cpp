@@ -2,6 +2,7 @@
 
 
 #include "BTTaskShoot.h"
+#include "Kismet/GameplayStatics.h"
 
 UBTTaskShoot::UBTTaskShoot()
 {
@@ -81,4 +82,9 @@ void UBTTaskShoot::SpawnProjectile()
     SpawnParams.Owner = ControlledBoss;
 
     World->SpawnActor<AActor>(ProjectileClass, SpawnLocation, SpawnRotation, SpawnParams);
+
+    if (ShootLaser)
+    {
+        UGameplayStatics::PlaySound2D(GetWorld(), ShootLaser);
+    }
 }

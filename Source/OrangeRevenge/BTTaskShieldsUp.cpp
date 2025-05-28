@@ -2,6 +2,7 @@
 
 
 #include "BTTaskShieldsUp.h"
+#include "Kismet/GameplayStatics.h"
 
 UBTTaskShieldsUp::UBTTaskShieldsUp()
 {
@@ -24,6 +25,14 @@ EBTNodeResult::Type UBTTaskShieldsUp::ExecuteTask(UBehaviorTreeComponent& OwnerC
     BB = AICon->GetBlackboardComponent();
     if (!BB) return EBTNodeResult::Failed;
 
+    ABoss* Boss = Cast<ABoss>(OwnerComp.GetAIOwner()->GetPawn());
+    if (!Boss) return EBTNodeResult::Failed;
+
+    if (Boss->BossHUDWidgetInstance && Boss->BossHUDWidgetInstance->IsInViewport())
+    {
+        Boss->BossHUDWidgetInstance->RemoveFromParent();
+    }
+
     return ShieldsUp();
 }
 
@@ -40,6 +49,11 @@ EBTNodeResult::Type UBTTaskShieldsUp::ShieldsUp()
         AActor* SpawnedShield = World->SpawnActor<AActor>(ShieldClass, SpawnLocation, SpawnRotation, SpawnParams);
 
         BB->SetValueAsObject(ActorShield.SelectedKeyName, SpawnedShield);
+
+        if (ShieldsUpSound)
+        {
+            UGameplayStatics::PlaySound2D(GetWorld(), ShieldsUpSound);
+        }
 
         return EBTNodeResult::Succeeded;
     }

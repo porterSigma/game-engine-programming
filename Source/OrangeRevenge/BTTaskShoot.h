@@ -52,5 +52,7 @@ private:
 public:
 	UPROPERTY(EditAnywhere, Category = "BossPhase")
 	TSubclassOf<AActor> ProjectileClass;
-	
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+	USoundBase* ShootLaser = nullptr;
 };

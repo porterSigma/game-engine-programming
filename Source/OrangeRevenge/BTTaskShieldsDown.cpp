@@ -2,6 +2,7 @@
 
 
 #include "BTTaskShieldsDown.h"
+#include "Kismet/GameplayStatics.h"
 
 UBTTaskShieldsDown::UBTTaskShieldsDown()
 {
@@ -18,10 +19,25 @@ EBTNodeResult::Type UBTTaskShieldsDown::ExecuteTask(UBehaviorTreeComponent& Owne
     UObject* ShieldObject = BB->GetValueAsObject(ActorShield.SelectedKeyName);
     AActor* ShieldActor = Cast<AActor>(ShieldObject);
 
+    ABoss* Boss = Cast<ABoss>(OwnerComp.GetAIOwner()->GetPawn());
+    if (!Boss) return EBTNodeResult::Failed;
+
+    if (Boss->BossHUDWidgetInstance && !Boss->BossHUDWidgetInstance->IsInViewport())
+    {
+        Boss->BossHUDWidgetInstance->AddToViewport();
+        Boss->BossHUDWidgetInstance->UpdateHealth(Boss->Health);
+    }
+
     if (ShieldActor)
     {
         ShieldActor->Destroy();
         BB->ClearValue(ActorShield.SelectedKeyName);
+
+        if (ShieldsDownSound)
+        {
+            UGameplayStatics::PlaySound2D(GetWorld(), ShieldsDownSound);
+        }
+
         return EBTNodeResult::Succeeded;
     }
     return EBTNodeResult::Failed;

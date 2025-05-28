@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "OrangeRevengeCharacter.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "BossHUDWidget.h"
 #include "Boss.generated.h"
 
 UCLASS()
@@ -29,6 +30,16 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Life")
 	int32 Health = 3;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+	USoundBase* DamageTook = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	TSubclassOf<UBossHUDWidget> BossHUDClass;
+
+	UPROPERTY(BlueprintReadOnly, Category = "UI")
+	UBossHUDWidget* BossHUDWidgetInstance = nullptr;
+
+private:
 	UBlackboardComponent* BB = nullptr;
 
 	int Phase = 1;

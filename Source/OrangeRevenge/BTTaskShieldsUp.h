@@ -34,4 +34,7 @@ private:
 public:
 	UPROPERTY(EditAnywhere, Category = "BossPhase")
 	TSubclassOf<AActor> ShieldClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+	USoundBase* ShieldsUpSound = nullptr;
 };
