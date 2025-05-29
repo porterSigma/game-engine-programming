@@ -62,6 +62,7 @@ void ABoss::DecreaseHealth()
 
 	if (Health == 1)
 	{
+		ActivateWinWidget();
 		Destroy();
 	}
 	else
