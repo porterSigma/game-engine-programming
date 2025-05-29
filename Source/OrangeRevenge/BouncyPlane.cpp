@@ -57,8 +57,6 @@ void ABouncyPlane::OnHit(
 
 			//Bouncing: BouncingImpulse is the FVector set to zero exept for the parallel component to the normal of the plane that is set to NormalSpeed * BounceMultiplier
 			FVector BouncingImpulse = ImpactVelocity - 2 * NormalSpeed * -Hit.Normal;
-			UE_LOG(LogTemp, Warning, TEXT("BouncingImpulse: %s"), *BouncingImpulse.ToString());
-			UE_LOG(LogTemp, Warning, TEXT("MaxWalkSpeed: %f"), CustomMovementComp->MaxWalkSpeed);
 			Character->LaunchCharacter(BouncingImpulse, false, false);
 
 			if (Bounce)
@@ -90,7 +88,7 @@ void ABouncyPlane::OnTriggerEnter(
 			float ForwardSpeed = FVector::DotProduct(LastCharacterVelocity, CustomMovementComp->GetForwardVector());
 			JumpMultiplier = FMath::Clamp(FMath::Abs(ForwardSpeed / (CustomMovementComp->OriginalMaxWalkSpeed + 1.0f)), 1.0f, 2.0f);
 
-			CustomMovementComp->JumpZVelocity *= JumpMultiplier;
+			CustomMovementComp->JumpZVelocity = CustomMovementComp->OriginalJumpZVelocity * JumpMultiplier;
 		}
 	}
 }
