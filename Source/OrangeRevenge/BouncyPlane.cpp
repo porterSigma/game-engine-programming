@@ -88,7 +88,7 @@ void ABouncyPlane::OnTriggerEnter(
 
 			//Jumping: compute the JumpMultiplier getting the ForwardSpeed and edit the JumpZVelocity with the new value
 			float ForwardSpeed = FVector::DotProduct(LastCharacterVelocity, CustomMovementComp->GetForwardVector());
-			JumpMultiplier = FMath::Clamp(FMath::Abs(ForwardSpeed / (CustomMovementComp->OriginalMaxWalkSpeed + 1.0f)), 1.0f, 2.0f);
+			JumpMultiplier = FMath::Clamp(FMath::Abs(ForwardSpeed / (CustomMovementComp->OriginalMaxWalkSpeed + 10.0f)), 1.0f, 2.0f);
 
 			CustomMovementComp->JumpZVelocity *= JumpMultiplier;
 		}

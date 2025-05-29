@@ -39,6 +39,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "UI")
 	UBossHUDWidget* BossHUDWidgetInstance = nullptr;
 
+	UFUNCTION(BlueprintImplementableEvent)
+	void ActivateWinWidget();
+
 private:
 	UBlackboardComponent* BB = nullptr;
 
